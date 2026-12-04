@@ -5,19 +5,37 @@
   <meta charset="utf-8">
   <meta name="viewport"
     content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-  <title>Petal-Glyph</title>
+  <title>Petal-Glyph: Flower Text Generator &amp; Animated Typography</title>
   <meta name="theme-color" content="#000000">
-  <meta name="description" content="Type, and watch your words bloom.">
-  <meta property="og:title" content="Petal-Glyph">
-  <meta property="og:description" content="Type, and watch your words bloom.">
+  <meta name="description"
+    content="Type any word and watch flowers bloom from your letters. Create animated floral typography and posters, then export them as images or video.">
+  <link rel="canonical" href="https://petalglyph.vercel.app/">
+
   <meta property="og:type" content="website">
-  <meta property="og:url" content="https://petalglyph.vercel.app">
+  <meta property="og:site_name" content="Petal-Glyph">
+  <meta property="og:title" content="Petal-Glyph: Type and Watch Your Words Bloom">
+  <meta property="og:description"
+    content="Type any word and watch flowers bloom from your letters. Create animated floral typography and posters.">
+  <meta property="og:url" content="https://petalglyph.vercel.app/">
   <meta property="og:image" content="https://petalglyph.vercel.app/docs/media/type-mode.png">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Petal-Glyph">
-  <meta name="twitter:description" content="Type, and watch your words bloom.">
+  <meta name="twitter:title" content="Petal-Glyph: Type and Watch Your Words Bloom">
+  <meta name="twitter:description"
+    content="Type any word and watch flowers bloom from your letters. Create animated floral typography and posters.">
   <meta name="twitter:image" content="https://petalglyph.vercel.app/docs/media/type-mode.png">
   <link rel="icon" href="data:,">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Petal-Glyph",
+    "url": "https://petalglyph.vercel.app/",
+    "description": "A flower text generator that grows animated floral typography from the words you type.",
+    "applicationCategory": "DesignApplication",
+    "operatingSystem": "Any"
+  }
+  </script>
 
   <!-- Stylesheets -->
   <link rel="stylesheet" href="/css/fonts.css">
@@ -80,7 +98,8 @@
                   <div class="tg-menu-grid">
                     <sc-for list="{{ flowerTypes }}" as="f" hint-placeholder-count="9">
                       <button class="tg-menu-item" sc-camel-on-click="{{ f.pick }}"
-                        style="background:{{ f.bg }};color:{{ f.fg }};border:1px solid {{ f.border }}">{{ f.label }}</button>
+                        style="background:{{ f.bg }};color:{{ f.fg }};border:1px solid {{ f.border }}">{{ f.label
+                        }}</button>
                     </sc-for>
                   </div>
                 </div>
@@ -102,7 +121,8 @@
                   </div>
                   <div data-tg="pal">
                     <sc-for list="{{ palettes }}" as="p" hint-placeholder-count="16">
-                      <button data-tg="sw" sc-camel-on-click="{{ p.pick }}" aria-label="{{ p.name }}" title="{{ p.name }}"
+                      <button data-tg="sw" sc-camel-on-click="{{ p.pick }}" aria-label="{{ p.name }}"
+                        title="{{ p.name }}"
                         style="background:{{ p.bg }};color:{{ p.text }};border:1.5px solid {{ p.border }};scale:{{ p.scale }}">
                         <span data-tg="dot" style="background:{{ p.flower }}"></span>
                         <span data-tg="pname">{{ p.name }}</span>
@@ -114,7 +134,8 @@
                     <div class="tg-custom-pickers">
                       <sc-for list="{{ customColors }}" as="c" hint-placeholder-count="5">
                         <label class="tg-color-chip">
-                          <input class="tg-color-input" type="color" value="{{ c.value }}" sc-camel-on-change="{{ c.onPick }}" aria-label="{{ c.label }}">
+                          <input class="tg-color-input" type="color" value="{{ c.value }}"
+                            sc-camel-on-change="{{ c.onPick }}" aria-label="{{ c.label }}">
                           <span>{{ c.label }}</span>
                         </label>
                       </sc-for>
@@ -125,7 +146,8 @@
             </div>
 
             <div class="tg-menu" data-tg-menu="effects">
-              <button class="tg-menu-btn" sc-camel-on-click="{{ toggleEffects }}" aria-expanded="{{ isEffectsOpen }}">{{ effectsLabel }}</button>
+              <button class="tg-menu-btn" sc-camel-on-click="{{ toggleEffects }}" aria-expanded="{{ isEffectsOpen }}">{{
+                effectsLabel }}</button>
               <sc-if value="{{ isEffectsOpen }}" hint-placeholder-val="{{ false }}">
                 <div class="tg-menu-pop tg-menu-effects">
                   <div class="tg-menu-title">Effects</div>
@@ -180,7 +202,8 @@
                       <div class="tg-menu-grid">
                         <sc-for list="{{ flowerTypes }}" as="f" hint-placeholder-count="9">
                           <button class="tg-menu-item" sc-camel-on-click="{{ f.pick }}"
-                            style="background:{{ f.bg }};color:{{ f.fg }};border:1px solid {{ f.border }}">{{ f.label }}</button>
+                            style="background:{{ f.bg }};color:{{ f.fg }};border:1px solid {{ f.border }}">{{ f.label
+                            }}</button>
                         </sc-for>
                       </div>
                     </div>
@@ -215,7 +238,8 @@
                         <div class="tg-custom-pickers">
                           <sc-for list="{{ customColors }}" as="c" hint-placeholder-count="5">
                             <label class="tg-color-chip">
-                              <input class="tg-color-input" type="color" value="{{ c.value }}" sc-camel-on-change="{{ c.onPick }}" aria-label="{{ c.label }}">
+                              <input class="tg-color-input" type="color" value="{{ c.value }}"
+                                sc-camel-on-change="{{ c.onPick }}" aria-label="{{ c.label }}">
                               <span>{{ c.label }}</span>
                             </label>
                           </sc-for>
@@ -226,7 +250,8 @@
                 </div>
 
                 <div class="tg-menu" data-tg-menu="effects">
-                  <button class="tg-menu-btn" sc-camel-on-click="{{ toggleEffects }}" aria-expanded="{{ isEffectsOpen }}">{{ effectsLabel }}</button>
+                  <button class="tg-menu-btn" sc-camel-on-click="{{ toggleEffects }}"
+                    aria-expanded="{{ isEffectsOpen }}">{{ effectsLabel }}</button>
                   <sc-if value="{{ isEffectsOpen }}" hint-placeholder-val="{{ false }}">
                     <div class="tg-menu-pop tg-menu-effects">
                       <div class="tg-menu-title">Effects</div>
@@ -253,7 +278,8 @@
                       <div class="tg-menu-list">
                         <sc-for list="{{ posterSizes }}" as="sz" hint-placeholder-count="3">
                           <button class="tg-menu-item" sc-camel-on-click="{{ sz.pick }}"
-                            style="background:{{ sz.bg }};color:{{ sz.fg }};border:1px solid {{ sz.border }}">{{ sz.label }}</button>
+                            style="background:{{ sz.bg }};color:{{ sz.fg }};border:1px solid {{ sz.border }}">{{
+                            sz.label }}</button>
                         </sc-for>
                       </div>
                     </div>
