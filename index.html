@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport"
+    content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <title>Petal-Glyph</title>
+  <meta name="theme-color" content="#000000">
+  <meta name="description" content="Type, and watch your words bloom.">
+  <meta property="og:title" content="Petal-Glyph">
+  <meta property="og:description" content="Type, and watch your words bloom.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://petalglyph.vercel.app">
+  <meta property="og:image" content="https://petalglyph.vercel.app/docs/media/type-mode.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Petal-Glyph">
+  <meta name="twitter:description" content="Type, and watch your words bloom.">
+  <meta name="twitter:image" content="https://petalglyph.vercel.app/docs/media/type-mode.png">
+  <link rel="icon" href="data:,">
+
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="/css/fonts.css">
+  <link rel="stylesheet" href="/css/app.css">
+  <link rel="stylesheet" href="/css/fx.css">
+
+  <!-- Map CDN React URLs to local copies -->
+  <script>
+    window.__resources = {
+      "https://unpkg.com/react@18.3.1/umd/react.production.min.js": "/assets/react.min.js",
+      "https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js": "/assets/react-dom.min.js"
+    };
+  </script>
+
+  <!-- App modules (loaded in order before dc-runtime boots) -->
+  <script src="/js/config.js"></script>
+  <script src="/js/botany.js"></script>
+  <script src="/js/live.js"></script>
+  <script src="/js/poster.js"></script>
+  <script src="/js/export.js"></script>
+  <script src="/js/app.js"></script>
+  <script src="/js/fx.js"></script>
+  <script src="/assets/dc-runtime.js"></script>
+</head>
+
+<body>
+  <x-dc>
+    <div data-tg="app" style="background:{{ pageBg }}" sc-camel-on-pointer-down="{{ focus }}"
+      sc-camel-on-click="{{ tapFocus }}">
+      <canvas ref="{{ cv }}" data-tg="canvas" style="display:{{ typeDisplay }}"></canvas>
+      <div data-tg="peers" aria-hidden="true" style="display:{{ typeDisplay }}"></div>
+      <input ref="{{ inp }}" data-tg="input" sc-camel-on-input="{{ onInput }}" aria-label="Type to grow a garden"
+        autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false">
+
+      <!-- Mode Switcher (Type / Poster) -->
+      <div data-tg="modes">
+        <sc-for list="{{ modes }}" as="m" hint-placeholder-count="2">
+          <button sc-camel-on-click="{{ m.pick }}" style="background:{{ m.bg }};color:{{ m.fg }}">{{ m.label }}</button>
+        </sc-for>
+      </div>
+
+      <!-- Typing Mode Bottom Bar -->
+      <sc-if value="{{ showTypeHint }}" hint-placeholder-val="{{ true }}">
+        <div data-tg="bar" style="color:{{ hintCol }}">
+          <div data-tg="hints">
+            <span data-tg="fine">type to grow</span><span data-tg="coarse">tap to type</span>
+            <span>space cuts</span>
+            <span data-tg="fine">backspace withers</span><span data-tg="coarse">⌫ withers</span>
+            <span data-tg="fine">enter clears</span><span data-tg="coarse">return clears</span>
+            <span data-tg="count"></span>
+          </div>
+          <div data-tg="ctrls">
+            <div class="tg-menu" data-tg-menu="flower">
+              <button class="tg-menu-btn" sc-camel-on-click="{{ toggleFlower }}" aria-expanded="{{ isFlowerOpen }}">
+                <span>Flower: {{ flowerLabel }}</span>
+              </button>
+              <sc-if value="{{ isFlowerOpen }}" hint-placeholder-val="{{ false }}">
+                <div class="tg-menu-pop tg-menu-flower">
+                  <div class="tg-menu-title">Flower</div>
+                  <div class="tg-menu-grid">
+                    <sc-for list="{{ flowerTypes }}" as="f" hint-placeholder-count="9">
+                      <button class="tg-menu-item" sc-camel-on-click="{{ f.pick }}"
+                        style="background:{{ f.bg }};color:{{ f.fg }};border:1px solid {{ f.border }}">{{ f.label }}</button>
+                    </sc-for>
+                  </div>
+                </div>
+              </sc-if>
+            </div>
+
+            <div class="tg-menu" data-tg-menu="theme">
+              <button class="tg-menu-btn" sc-camel-on-click="{{ toggleTheme }}" aria-expanded="{{ isThemeOpen }}">
+                <span class="tg-menu-swatch" style="background:{{ themeBg }}">
+                  <span data-tg="dot" style="background:{{ themeFlower }}"></span>
+                </span>
+                <span>Theme: {{ themeLabel }}</span>
+              </button>
+              <sc-if value="{{ isThemeOpen }}" hint-placeholder-val="{{ false }}">
+                <div class="tg-menu-pop tg-menu-theme">
+                  <div class="tg-menu-head">
+                    <span class="tg-menu-title">Theme</span>
+                    <button class="tg-surprise-btn" sc-camel-on-click="{{ surprise }}">Surprise me</button>
+                  </div>
+                  <div data-tg="pal">
+                    <sc-for list="{{ palettes }}" as="p" hint-placeholder-count="16">
+                      <button data-tg="sw" sc-camel-on-click="{{ p.pick }}" aria-label="{{ p.name }}" title="{{ p.name }}"
+                        style="background:{{ p.bg }};color:{{ p.text }};border:1.5px solid {{ p.border }};scale:{{ p.scale }}">
+                        <span data-tg="dot" style="background:{{ p.flower }}"></span>
+                        <span data-tg="pname">{{ p.name }}</span>
+                      </button>
+                    </sc-for>
+                  </div>
+                  <div class="tg-custom-row">
+                    <span class="tg-menu-title">Custom</span>
+                    <div class="tg-custom-pickers">
+                      <sc-for list="{{ customColors }}" as="c" hint-placeholder-count="5">
+                        <label class="tg-color-chip">
+                          <input class="tg-color-input" type="color" value="{{ c.value }}" sc-camel-on-change="{{ c.onPick }}" aria-label="{{ c.label }}">
+                          <span>{{ c.label }}</span>
+                        </label>
+                      </sc-for>
+                    </div>
+                  </div>
+                </div>
+              </sc-if>
+            </div>
+
+            <div class="tg-menu" data-tg-menu="effects">
+              <button class="tg-menu-btn" sc-camel-on-click="{{ toggleEffects }}" aria-expanded="{{ isEffectsOpen }}">{{ effectsLabel }}</button>
+              <sc-if value="{{ isEffectsOpen }}" hint-placeholder-val="{{ false }}">
+                <div class="tg-menu-pop tg-menu-effects">
+                  <div class="tg-menu-title">Effects</div>
+                  <div class="tg-menu-list">
+                    <sc-for list="{{ effectToggles }}" as="ef" hint-placeholder-count="2">
+                      <button class="tg-effect-btn" sc-camel-on-click="{{ ef.pick }}"
+                        style="background:{{ ef.bg }};color:{{ ef.fg }};border:1px solid {{ ef.border }}">
+                        <span>{{ ef.label }}</span>
+                        <span class="tg-effect-state">{{ ef.stateText }}</span>
+                      </button>
+                    </sc-for>
+                  </div>
+                </div>
+              </sc-if>
+            </div>
+
+            <button data-tg="btn" sc-camel-on-click="{{ savePNG }}">PNG</button>
+            <button data-tg="btn" sc-camel-on-click="{{ saveSVG }}">SVG</button>
+          </div>
+        </div>
+      </sc-if>
+
+      <!-- Poster Mode Studio -->
+      <sc-if value="{{ isPoster }}" hint-placeholder-val="{{ false }}">
+        <div data-tg="poster">
+          <div data-tg="stage">
+            <canvas ref="{{ pcv }}" data-tg="pcanvas" width="{{ posterW }}" height="{{ posterH }}"
+              style="aspect-ratio:{{ posterRatio }}"></canvas>
+          </div>
+
+          <div data-tg="panel">
+            <div class="tg-export-status">{{ status }}</div>
+
+            <div class="tg-poster-controls">
+              <button class="tg-regrow-btn" sc-camel-on-click="{{ reshuffle }}">Regrow</button>
+
+              <div class="tg-preset-grid">
+                <sc-for list="{{ presets }}" as="p" hint-placeholder-count="4">
+                  <button class="tg-preset-btn" sc-camel-on-click="{{ p.pick }}" title="{{ p.sub }}"
+                    style="background:{{ p.bg }};border:1px solid {{ p.border }}">{{ p.label }}</button>
+                </sc-for>
+              </div>
+
+              <div class="tg-poster-row">
+                <div class="tg-menu" data-tg-menu="flower">
+                  <button class="tg-menu-btn" sc-camel-on-click="{{ toggleFlower }}" aria-expanded="{{ isFlowerOpen }}">
+                    <span>Flower: {{ flowerLabel }}</span>
+                  </button>
+                  <sc-if value="{{ isFlowerOpen }}" hint-placeholder-val="{{ false }}">
+                    <div class="tg-menu-pop tg-menu-flower">
+                      <div class="tg-menu-title">Flower</div>
+                      <div class="tg-menu-grid">
+                        <sc-for list="{{ flowerTypes }}" as="f" hint-placeholder-count="9">
+                          <button class="tg-menu-item" sc-camel-on-click="{{ f.pick }}"
+                            style="background:{{ f.bg }};color:{{ f.fg }};border:1px solid {{ f.border }}">{{ f.label }}</button>
+                        </sc-for>
+                      </div>
+                    </div>
+                  </sc-if>
+                </div>
+
+                <div class="tg-menu" data-tg-menu="theme">
+                  <button class="tg-menu-btn" sc-camel-on-click="{{ toggleTheme }}" aria-expanded="{{ isThemeOpen }}">
+                    <span class="tg-menu-swatch" style="background:{{ themeBg }}">
+                      <span data-tg="dot" style="background:{{ themeFlower }}"></span>
+                    </span>
+                    <span>Theme: {{ themeLabel }}</span>
+                  </button>
+                  <sc-if value="{{ isThemeOpen }}" hint-placeholder-val="{{ false }}">
+                    <div class="tg-menu-pop tg-menu-theme">
+                      <div class="tg-menu-head">
+                        <span class="tg-menu-title">Theme</span>
+                        <button class="tg-surprise-btn" sc-camel-on-click="{{ surprise }}">Surprise me</button>
+                      </div>
+                      <div class="tg-palette-grid">
+                        <sc-for list="{{ palettes }}" as="p" hint-placeholder-count="16">
+                          <button class="tg-palette-card" sc-camel-on-click="{{ p.pick }}" aria-label="{{ p.name }}"
+                            style="background:{{ p.bg }};color:{{ p.text }};border:1.5px solid {{ p.border }};scale:{{ p.scale }}">
+                            <span class="tg-palette-flower" style="background:{{ p.flower }}"></span>
+                            <span class="tg-palette-stem" style="background:{{ p.stem }}"></span>
+                            <span class="tg-palette-name">{{ p.name }}</span>
+                          </button>
+                        </sc-for>
+                      </div>
+                      <div class="tg-custom-row">
+                        <span class="tg-menu-title">Custom</span>
+                        <div class="tg-custom-pickers">
+                          <sc-for list="{{ customColors }}" as="c" hint-placeholder-count="5">
+                            <label class="tg-color-chip">
+                              <input class="tg-color-input" type="color" value="{{ c.value }}" sc-camel-on-change="{{ c.onPick }}" aria-label="{{ c.label }}">
+                              <span>{{ c.label }}</span>
+                            </label>
+                          </sc-for>
+                        </div>
+                      </div>
+                    </div>
+                  </sc-if>
+                </div>
+
+                <div class="tg-menu" data-tg-menu="effects">
+                  <button class="tg-menu-btn" sc-camel-on-click="{{ toggleEffects }}" aria-expanded="{{ isEffectsOpen }}">{{ effectsLabel }}</button>
+                  <sc-if value="{{ isEffectsOpen }}" hint-placeholder-val="{{ false }}">
+                    <div class="tg-menu-pop tg-menu-effects">
+                      <div class="tg-menu-title">Effects</div>
+                      <div class="tg-menu-list">
+                        <sc-for list="{{ effectToggles }}" as="ef" hint-placeholder-count="2">
+                          <button class="tg-effect-btn" sc-camel-on-click="{{ ef.pick }}"
+                            style="background:{{ ef.bg }};color:{{ ef.fg }};border:1px solid {{ ef.border }}">
+                            <span>{{ ef.label }}</span>
+                            <span class="tg-effect-state">{{ ef.stateText }}</span>
+                          </button>
+                        </sc-for>
+                      </div>
+                    </div>
+                  </sc-if>
+                </div>
+
+                <div class="tg-menu" data-tg-menu="size">
+                  <button class="tg-menu-btn" sc-camel-on-click="{{ toggleSize }}" aria-expanded="{{ isSizeOpen }}">
+                    <span>Size: {{ sizeLabel }}</span>
+                  </button>
+                  <sc-if value="{{ isSizeOpen }}" hint-placeholder-val="{{ false }}">
+                    <div class="tg-menu-pop tg-menu-size">
+                      <div class="tg-menu-title">Size</div>
+                      <div class="tg-menu-list">
+                        <sc-for list="{{ posterSizes }}" as="sz" hint-placeholder-count="3">
+                          <button class="tg-menu-item" sc-camel-on-click="{{ sz.pick }}"
+                            style="background:{{ sz.bg }};color:{{ sz.fg }};border:1px solid {{ sz.border }}">{{ sz.label }}</button>
+                        </sc-for>
+                      </div>
+                    </div>
+                  </sc-if>
+                </div>
+
+                <div class="tg-export-section">
+                  <button class="tg-export-primary" sc-camel-on-click="{{ exportVideo }}" disabled="{{ busy }}">{{
+                    videoLabel }}</button>
+                  <button class="tg-export-secondary" sc-camel-on-click="{{ exportFrames }}" disabled="{{ busy }}">PNG
+                    frames (.zip)</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </sc-if>
+    </div>
+  </x-dc>
+
+  <!-- Design Component Logic Bootstrap (implementation lives in /js/*.js) -->
+  <script type="text/x-dc" data-dc-script=""
+    data-props="{&quot;boil&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Motion&quot;},&quot;recoil&quot;:{&quot;editor&quot;:&quot;int&quot;,&quot;default&quot;:20,&quot;min&quot;:0,&quot;max&quot;:80,&quot;unit&quot;:&quot;px&quot;,&quot;tsType&quot;:&quot;number&quot;,&quot;section&quot;:&quot;Motion&quot;},&quot;density&quot;:{&quot;editor&quot;:&quot;range&quot;,&quot;default&quot;:1,&quot;min&quot;:0.5,&quot;max&quot;:1.6,&quot;step&quot;:0.1,&quot;tsType&quot;:&quot;number&quot;,&quot;section&quot;:&quot;Garden&quot;},&quot;showHint&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Garden&quot;}}">
+    const Component = window.createGardenComponent(DCLogic, React);
+  </script>
+</body>
+
+</html>

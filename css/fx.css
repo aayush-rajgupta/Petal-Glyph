@@ -1,0 +1,366 @@
+/* 3D interactive hover tilt, glare, press feedback, ripples, entrance stagger & state transitions */
+
+/* Smooth selected-state & palette transitions */
+[data-tg="app"] {
+  transition: background-color 0.35s ease;
+}
+
+[data-tg="bar"] {
+  transition: opacity 0.2s ease, color 0.3s ease;
+}
+
+[data-tg="modes"] button {
+  transition:
+    background-color 0.25s ease,
+    color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+[data-tg="sw"] {
+  transition:
+    border-color 0.25s ease,
+    scale 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.25s ease;
+}
+
+[data-tg="btn"],
+.tg-regrow-btn,
+.tg-export-primary,
+.tg-export-secondary {
+  transition:
+    border-color 0.22s ease,
+    color 0.22s ease,
+    background-color 0.22s ease,
+    box-shadow 0.25s ease;
+}
+
+.tg-preset-btn {
+  transition:
+    background-color 0.25s ease,
+    border-color 0.25s ease,
+    color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.tg-palette-card {
+  transition:
+    border-color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+/* Keyboard focus visibility */
+[data-tg="app"] button:focus-visible,
+[data-tg="app"] a:focus-visible {
+  outline: 2px solid #FFFFFF;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px rgba(0, 0, 0, 0.55);
+}
+
+/* Interactive buttons & links: 3D tilt + lift + scale + glare + shadow/glow */
+[data-tg="modes"] button,
+[data-tg="sw"],
+[data-tg="btn"],
+.tg-regrow-btn,
+.tg-preset-btn,
+.tg-palette-card,
+.tg-export-primary,
+.tg-export-secondary,
+.tg-menu-btn,
+.tg-menu-item,
+.tg-effect-btn,
+.tg-surprise-btn,
+[data-tg="app"] a {
+  position: relative;
+  overflow: hidden;
+  will-change: transform;
+  transform-style: flat;
+  transform:
+    perspective(300px)
+    rotateX(var(--fx-rx, 0deg))
+    rotateY(var(--fx-ry, 0deg))
+    translate3d(0, var(--fx-ty, 0px), 0)
+    scale(var(--fx-sc, 1));
+}
+
+[data-tg="modes"] button::after,
+[data-tg="sw"]::after,
+[data-tg="btn"]::after,
+.tg-regrow-btn::after,
+.tg-preset-btn::after,
+.tg-palette-card::after,
+.tg-export-primary::after,
+.tg-export-secondary::after,
+.tg-menu-btn::after,
+.tg-menu-item::after,
+.tg-effect-btn::after,
+.tg-surprise-btn::after,
+[data-tg="app"] a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: var(--fx-ga, 0);
+  background: radial-gradient(
+    circle 84px at var(--fx-gx, 50%) var(--fx-gy, 50%),
+    rgba(255, 255, 255, 0.30),
+    rgba(255, 255, 255, 0.08) 46%,
+    transparent 74%
+  );
+  transition: opacity 0.22s ease;
+}
+
+[data-tg="modes"] button:not(:disabled):hover,
+[data-tg="sw"]:hover,
+[data-tg="btn"]:hover,
+.tg-regrow-btn:hover,
+.tg-preset-btn:hover,
+.tg-palette-card:hover,
+.tg-export-primary:not(:disabled):hover,
+.tg-export-secondary:not(:disabled):hover,
+.tg-menu-btn:hover,
+.tg-menu-item:hover,
+.tg-effect-btn:hover,
+.tg-surprise-btn:hover,
+[data-tg="app"] a:hover {
+  z-index: 2;
+  box-shadow:
+    0 6px 14px rgba(0, 0, 0, 0.42),
+    0 12px 26px rgba(0, 0, 0, 0.34),
+    0 0 14px rgba(255, 255, 255, 0.14);
+}
+
+button:disabled {
+  cursor: default;
+  opacity: 0.65;
+}
+
+/* Control groups & poster preview: subtler 3D tilt + layered depth shadow */
+[data-tg="modes"],
+[data-tg="pal"],
+.tg-preset-grid,
+.tg-palette-grid,
+.tg-export-section,
+[data-tg="pcanvas"] {
+  will-change: transform;
+  transform:
+    perspective(850px)
+    rotateX(var(--fx-rx, 0deg))
+    rotateY(var(--fx-ry, 0deg))
+    translate3d(0, var(--fx-ty, 0px), 0)
+    scale(var(--fx-sc, 1));
+  transition: box-shadow 0.28s ease;
+}
+
+[data-tg="modes"],
+[data-tg="pal"],
+.tg-palette-grid {
+  box-shadow:
+    0 4px 12px rgba(0, 0, 0, 0.35),
+    0 12px 28px rgba(0, 0, 0, 0.25);
+}
+
+[data-tg="modes"]:hover,
+[data-tg="pal"]:hover,
+.tg-palette-grid:hover {
+  box-shadow:
+    0 8px 18px rgba(0, 0, 0, 0.46),
+    0 18px 38px rgba(0, 0, 0, 0.36),
+    0 0 18px rgba(255, 255, 255, 0.06);
+}
+
+[data-tg="pcanvas"] {
+  box-shadow:
+    0 8px 20px rgba(0, 0, 0, 0.48),
+    0 22px 54px rgba(0, 0, 0, 0.65);
+}
+
+[data-tg="pcanvas"]:hover {
+  box-shadow:
+    0 14px 28px rgba(0, 0, 0, 0.56),
+    0 32px 70px rgba(0, 0, 0, 0.72),
+    0 0 24px rgba(255, 255, 255, 0.07);
+}
+
+/* Click ripple */
+.tg-ripple {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  background: currentColor;
+  transform: translate(-50%, -50%) scale(0);
+  opacity: 0.26;
+  animation: tg-fx-ripple 0.48s cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+}
+
+@keyframes tg-fx-ripple {
+  to {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 0;
+  }
+}
+
+/* Entrance animations (fade + slide via individual `translate` so `transform` remains free) */
+@keyframes tg-fx-in-up {
+  from {
+    opacity: 0;
+    translate: 0 12px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@keyframes tg-fx-in-down {
+  from {
+    opacity: 0;
+    translate: 0 -10px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@keyframes tg-fx-in-stage {
+  from {
+    opacity: 0;
+    scale: 0.975;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-tg="modes"] {
+    animation: tg-fx-in-down 0.42s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+
+  [data-tg="hints"] > span {
+    animation: tg-fx-in-up 0.4s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+  [data-tg="hints"] > span:nth-child(1),
+  [data-tg="hints"] > span:nth-child(2) { animation-delay: 0.03s; }
+  [data-tg="hints"] > span:nth-child(3) { animation-delay: 0.07s; }
+  [data-tg="hints"] > span:nth-child(4),
+  [data-tg="hints"] > span:nth-child(5) { animation-delay: 0.11s; }
+  [data-tg="hints"] > span:nth-child(6),
+  [data-tg="hints"] > span:nth-child(7) { animation-delay: 0.15s; }
+  [data-tg="hints"] > span:nth-child(8) { animation-delay: 0.19s; }
+
+  .tg-menu {
+    animation: tg-fx-in-up 0.42s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+  .tg-menu:nth-child(1) { animation-delay: 0.08s; }
+  .tg-menu:nth-child(2) { animation-delay: 0.12s; }
+  .tg-menu:nth-child(3) { animation-delay: 0.16s; }
+  .tg-menu:nth-child(4) { animation-delay: 0.20s; }
+
+  .tg-menu-pop {
+    animation: tg-fx-in-up 0.22s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+
+  [data-tg="btn"]:nth-of-type(1) {
+    animation: tg-fx-in-up 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.2s backwards;
+  }
+
+  [data-tg="btn"]:nth-of-type(2) {
+    animation: tg-fx-in-up 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.24s backwards;
+  }
+
+  [data-tg="pcanvas"] {
+    animation: tg-fx-in-stage 0.46s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+
+  .tg-regrow-btn {
+    animation: tg-fx-in-up 0.4s cubic-bezier(0.22, 1, 0.36, 1) 0.05s backwards;
+  }
+
+  .tg-preset-btn {
+    animation: tg-fx-in-up 0.4s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+  .tg-preset-btn:nth-child(1) { animation-delay: 0.08s; }
+  .tg-preset-btn:nth-child(2) { animation-delay: 0.105s; }
+  .tg-preset-btn:nth-child(3) { animation-delay: 0.13s; }
+  .tg-preset-btn:nth-child(4) { animation-delay: 0.155s; }
+  .tg-preset-btn:nth-child(5) { animation-delay: 0.18s; }
+  .tg-preset-btn:nth-child(6) { animation-delay: 0.205s; }
+  .tg-preset-btn:nth-child(7) { animation-delay: 0.23s; }
+
+  .tg-palette-grid {
+    animation: tg-fx-in-up 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.16s backwards;
+  }
+
+  .tg-export-primary {
+    animation: tg-fx-in-up 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.22s backwards;
+  }
+
+  .tg-export-secondary {
+    animation: tg-fx-in-up 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.27s backwards;
+  }
+}
+
+/* Touch devices: keep press feedback, omit hover glare/tilt */
+@media (hover: none), (pointer: coarse) {
+  [data-tg="modes"] button::after,
+  [data-tg="sw"]::after,
+  [data-tg="btn"]::after,
+  .tg-regrow-btn::after,
+  .tg-preset-btn::after,
+  .tg-palette-card::after,
+  .tg-export-primary::after,
+  .tg-export-secondary::after,
+  .tg-menu-btn::after,
+  .tg-menu-item::after,
+  .tg-effect-btn::after,
+  .tg-surprise-btn::after,
+  [data-tg="app"] a::after {
+    display: none;
+  }
+}
+
+/* Reduced motion: disable spatial tilt/scale/ripple while keeping color & focus transitions */
+@media (prefers-reduced-motion: reduce) {
+  [data-tg="modes"] button,
+  [data-tg="sw"],
+  [data-tg="btn"],
+  .tg-regrow-btn,
+  .tg-preset-btn,
+  .tg-palette-card,
+  .tg-export-primary,
+  .tg-export-secondary,
+  .tg-menu-btn,
+  .tg-menu-item,
+  .tg-effect-btn,
+  .tg-surprise-btn,
+  [data-tg="app"] a,
+  [data-tg="modes"],
+  [data-tg="pal"],
+  .tg-preset-grid,
+  .tg-palette-grid,
+  .tg-export-section,
+  [data-tg="pcanvas"] {
+    transform: none !important;
+    will-change: auto;
+  }
+
+  [data-tg="modes"] button::after,
+  [data-tg="sw"]::after,
+  [data-tg="btn"]::after,
+  .tg-regrow-btn::after,
+  .tg-preset-btn::after,
+  .tg-palette-card::after,
+  .tg-export-primary::after,
+  .tg-export-secondary::after,
+  .tg-menu-btn::after,
+  .tg-menu-item::after,
+  .tg-effect-btn::after,
+  .tg-surprise-btn::after,
+  [data-tg="app"] a::after,
+  .tg-ripple {
+    display: none !important;
+  }
+}
